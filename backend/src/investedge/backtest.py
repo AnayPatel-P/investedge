@@ -102,6 +102,35 @@ def score(backtest: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def dm_pvalues(backtest: pd.DataFrame, model: str) -> pd.Series:
+    """One-sided Diebold-Mariano p-value per symbol that `model` has a lower absolute error
+    than the naive baseline. Each origin's 30-day window is averaged into one loss
+    difference; adjacent windows overlap, so the variance gets one Newey-West lag and the
+    Harvey-Leybourne-Newbold small-sample correction (t with n-1 df)."""
+    from scipy import stats
+
+    err = backtest.assign(e=(backtest["mean"] - backtest["actual"]).abs())
+    wide = err[err["model"].isin([model, BASELINE])].pivot_table(
+        index=["symbol", "origin", "step"], columns="model", values="e"
+    )
+    d = (wide[model] - wide[BASELINE]).groupby(["symbol", "origin"]).mean()
+
+    def one(s: pd.Series) -> float:
+        x = s.to_numpy(dtype=float)
+        n = len(x)
+        c = x - x.mean()
+        var = float(c @ c + 2 * (c[1:] @ c[:-1])) / n
+        if n < 3 or var <= 0:
+            var = float(c @ c) / n
+        if var <= 0:
+            return 1.0  # identical forecasts: no evidence either way
+        k = np.sqrt((n - 3 + 2 / n) / n)  # HLN correction for h=2
+        t = k * float(x.mean()) / np.sqrt(var / n)
+        return float(stats.t.cdf(t, df=n - 1))
+
+    return d.groupby(level="symbol").apply(one)
+
+
 MODEL_NAMES = {
     "naive": "Naive baseline",
     "arima": "ARIMA",

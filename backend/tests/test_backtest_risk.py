@@ -210,3 +210,22 @@ def test_risk_score_is_a_uniform_percentile() -> None:
     counts = df["risk_level"].value_counts()
     assert counts.max() - counts.min() <= 2  # equal thirds
     assert df["risk_score"].max() == 100.0
+
+
+def _dm_frame(model_err: list[float]) -> pd.DataFrame:
+    rows = []
+    for o, me in enumerate(model_err):
+        for step in (1, 2):
+            rows.append(("X", "naive", o, step, 100.0, 101.0))  # naive misses by 1
+            rows.append(("X", "arima", o, step, 100.0, 100.0 + me))
+    return pd.DataFrame(rows, columns=["symbol", "model", "origin", "step", "actual", "mean"])
+
+
+def test_dm_pvalues_small_when_model_clearly_better() -> None:
+    p = backtest.dm_pvalues(_dm_frame([0.2, 0.3, 0.1, 0.25, 0.2, 0.15, 0.3, 0.2]), "arima")
+    assert p["X"] < 0.01
+
+
+def test_dm_pvalues_large_when_worse_or_identical() -> None:
+    assert backtest.dm_pvalues(_dm_frame([1.5, 1.8, 1.2, 1.6, 1.4, 1.7]), "arima")["X"] > 0.9
+    assert backtest.dm_pvalues(_dm_frame([1.0] * 6), "arima")["X"] == 1.0
