@@ -19,8 +19,8 @@ export function Portfolios() {
       <header className="pf-head">
         <h1 className="pf-title">Ten stocks swing less than one.</h1>
         <p className="pf-lede">
-          <strong>Example portfolios, for learning.</strong> See what <Term k="diversification">spreading money across sectors</Term> does to the ride. These baskets are built by a fixed, visible rule from past data —
-          they're illustrations, not recommendations.
+          <strong>Example portfolios, for learning.</strong> See what <Term k="diversification">spreading money across sectors</Term> does to the ride. These baskets are built by a fixed, visible rule from past data.
+          They're illustrations, not recommendations.
         </p>
         <div className="segmented" role="group" aria-label="Profile">
           {KEYS.map((k) => (
@@ -85,6 +85,7 @@ export function Portfolios() {
                 <dd className="mono">{data.stats.sectors}</dd>
               </div>
             </dl>
+            <p className="muted">Past year, which is the same data these stocks were picked on. Don't expect a repeat.</p>
           </section>
         </>
       )}
