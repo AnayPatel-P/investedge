@@ -37,7 +37,7 @@ from a chart.
 - **Candlestick patterns with their real track record.** Patterns are marked on the chart along with how
   they've actually played out on that stock. AAPL's "bullish" hammer, for example, was followed by a higher
   price 5 days later only 27% of the time, against 55% on an ordinary day.
-- **Example portfolios** that teach diversification. Each basket swung 36–52% less than its average stock.
+- **Example portfolios** that teach diversification. Each basket swung 34 to 53% less than its average stock.
   They're built from a rule you can see and labelled as examples, not recommendations.
 - **Meet the models.** A short card for each model: an everyday analogy, what its line on the chart looks
   like, what it's good at, what to watch out for, and what it's doing on this stock right now.
@@ -58,15 +58,26 @@ from a chart.
 
 ## Results from the past year (499 stocks)
 
-| Model | Beat "price stays the same" on | 95% range caught the real price |
-|---|---|---|
-| ARIMA | 8.8% of stocks | 92% of the time |
-| ETS | 2.4% | 93% |
-| Prophet | 2.4% (and was 41% *worse* on the median stock) | 58% (overconfident) |
-| GARCH | n/a (it forecasts the size of swings, not direction) | 93% |
+As of the backtest run on November 24, 2026.
+
+| Model | Beat "price stays the same" on | Significant at p<0.05 | 95% range caught the real price |
+|---|---|---|---|
+| ARIMA | 8.8% of stocks | 7 stocks | 94% of the time |
+| ETS | 2.8% | 4 stocks | 94% |
+| Prophet | 3.2% (and was 49% *worse* on the median stock) | 0 stocks | 58% (overconfident) |
+| GARCH | n/a (it forecasts the size of swings, not direction) | n/a | 95% |
 
 Each stock gets 12 monthly replays with a 30-trading-day horizon. At every replay the model is fit only on
 data up to that date, and a test checks that no future data leaks in.
+
+"Beat" means at least 1% lower average error than the naive guess, and on most stocks the margin is small.
+To check whether those wins are real, `backend/evals/significance.py` runs a one-sided Diebold-Mariano test
+per stock: each 30-day window becomes one error difference, with a correction for neighbouring windows
+overlapping (they're 21 trading days apart). At p<0.05, about 1 test in 20 passes by luck, so a single-digit
+count out of 499 isn't evidence of an edge.
+
+The stock list is today's S&P 500, so companies that left the index during the year are
+missing (survivorship bias). Prices are Yahoo's adjusted closes, back-adjusted for splits and dividends.
 
 ## How it works
 
@@ -141,8 +152,9 @@ I also read every answer myself, because the automatic grader gets things wrong 
 
 Giving a small model the facts up front keeps its numbers honest, which surprised me. But in an app meant to
 teach beginners, a mislabelled range or a stray allocation tip is a real failure, and running a model in the
-browser would also mean a 2.5 GB download for every visitor. So the full version uses Claude, and the demo
-site shows a recorded walkthrough of the tutor instead of a paid, always-on proxy.
+browser would also mean a 2.5 GB download for every visitor. So the full version uses Claude. The demo site
+doesn't run a paid, always-on proxy; a recorded walkthrough is planned, and for now the tutor runs locally
+with your own API key (see [AI tutor](#ai-tutor-optional)).
 
 You can repeat the comparison for free with any Ollama model:
 `uv run python evals/tutor_eval.py --local=qwen3:4b --facts`
@@ -177,7 +189,7 @@ docs/pm/                        PRD, roadmap, decisions log, status, retro
 
 I treated it like a small product rather than a weekend script: a PRD, a phased roadmap, and a decisions log
 with the reasoning behind 50-plus choices, including the ones I reversed. They're all in
-[`docs/pm/`](docs/pm/). There are 83 backend tests (including one that checks the backtest can't see the
+[`docs/pm/`](docs/pm/). There are 85 backend tests (including one that checks the backtest can't see the
 future, tests for the tutor that use a fake client, and tests that make sure the eval grader catches invented
 numbers) and 34 frontend tests (including the drum's spring physics and the outlook counts).
 
