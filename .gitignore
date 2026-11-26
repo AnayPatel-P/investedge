@@ -19,3 +19,7 @@ frontend/dist/
 .aider.llm.history
 .aider.tags.cache.v*/
 frontend/public/data/
+
+# Local AI tooling config
+.aider*
+.impeccable/
