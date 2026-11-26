@@ -154,29 +154,35 @@ export function Stock() {
       <header className="stock-head">
         <div className="stock-title">
           <h1 className="stock-ticker">{sym}</h1>
-          <p className="stock-name">{m?.name ?? " "}</p>
+          <p className="stock-name">{m?.name ?? "\u00a0"}</p>
           <p className="stock-sector">
-            {m?.sector ?? " "} {profile && m && <>· <FitBadge fit={m.fit[profile]} /></>}
+            {m?.sector ?? "\u00a0"} {profile && m && <>· <FitBadge fit={m.fit[profile]} /></>}
           </p>
         </div>
         <div className="stock-price">
           <span className="stock-last num" aria-label={last ? `Last close ${price(last.close)}` : undefined}>
             {last ? price(last.close) : "—"}
           </span>
-          {day && (
-            <span className={`stock-day num ${day.dir}`}>
-              {day.text}{" "}
-              <span className="muted">on {last && shortDate(last.date)}</span>
-            </span>
-          )}
-          {m && (
-            <span className="stock-risk-line">
-              <RiskMeter score={m.risk_score} level={m.risk_level} />
-              <span className="muted">
-                <Term k="riskScore">{m.risk_sentence}</Term>
-              </span>
-            </span>
-          )}
+          {/* Both lines render while loading so the chart below doesn't jump when data lands. */}
+          <span className={`stock-day num ${day?.dir ?? ""}`}>
+            {day ? (
+              <>
+                {day.text} <span className="muted">on {last && shortDate(last.date)}</span>
+              </>
+            ) : (
+              "\u00a0"
+            )}
+          </span>
+          <span className="stock-risk-line">
+            {m && (
+              <>
+                <RiskMeter score={m.risk_score} level={m.risk_level} />
+                <span className="muted">
+                  <Term k="riskScore">{m.risk_sentence}</Term>
+                </span>
+              </>
+            )}
+          </span>
         </div>
       </header>
 

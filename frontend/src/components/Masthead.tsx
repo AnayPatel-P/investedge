@@ -12,7 +12,7 @@ export function Masthead() {
   return (
     <header className="masthead">
       <div className="masthead-inner">
-        <Link to="/" className="wordmark" aria-label="InvestEdge home">
+        <Link to="/" className="wordmark">
           <span className="wordmark-name">InvestEdge</span>
           <span className="wordmark-tag">every forecast, checked against reality</span>
         </Link>
