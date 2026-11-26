@@ -22,7 +22,7 @@ const COPY: Record<ProfileKey, { line: string; swing: string; vol: number }> = {
     vol: 0.3,
   },
   aggressive: {
-    line: "You're fine with big swings in pursuit of growth. We'll show the full spread of what models think could happen — including how often they're wrong.",
+    line: "You're fine with big swings in pursuit of growth. We'll show the full spread of what models think could happen, including how often they're wrong.",
     swing: "A typical high-risk stock swings about 50% a year.",
     vol: 0.5,
   },
@@ -144,7 +144,7 @@ export function ProfilePicker() {
           ))}
           <p className="quiz-result" aria-live="polite">
             {quizDone
-              ? `Your answers point to a ${quizProfile(answers as number[])} profile — the dial has moved there. It's a starting point, not a verdict.`
+              ? `Your answers point to a ${quizProfile(answers as number[])} profile, so the dial has moved there. It's a starting point, not a verdict.`
               : "Answer all three and the dial will move to match."}
           </p>
         </form>

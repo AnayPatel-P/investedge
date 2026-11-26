@@ -234,13 +234,15 @@ def basket_stats(closes: pd.DataFrame, holdings: pd.DataFrame) -> dict[str, floa
 def portfolio_lesson(profile: str, stats: dict[str, float]) -> str:
     cut = 1 - stats["volatility_1y"] / stats["avg_holding_volatility_1y"]
     p = get_profile(profile)
+    label = p.label.lower()
+    article = "an" if label[0] in "aeiou" else "a"
     return (
         f"These {PORTFOLIO_SIZE} stocks swung {stats['avg_holding_volatility_1y']:.0%} a year on "
-        f"average on their own, but together the basket swung only {stats['volatility_1y']:.0%} "
-        f"— about {cut:.0%} less. That's diversification: spreading across "
+        f"average on their own, but together the basket swung only {stats['volatility_1y']:.0%}, "
+        f"about {cut:.0%} less. That's diversification: spreading across "
         f"{stats['sectors']} sectors means one company's bad day is softened by the others. "
-        f"The stocks were picked by a simple rule for a {p.label.lower()} profile using the past "
-        f"year's data, and past results don't predict future ones."
+        f"The stocks were picked by a simple rule for {article} {label} profile using the "
+        f"past year's data, and past results don't predict future ones."
     )
 
 

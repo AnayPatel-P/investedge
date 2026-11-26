@@ -55,7 +55,7 @@ export function Search({ autoFocus = false }: { autoFocus?: boolean }) {
         autoComplete="off"
         spellCheck={false}
         autoFocus={autoFocus}
-        placeholder="Search a stock — AAPL, Coca-Cola…"
+        placeholder="Search a stock: AAPL, Coca-Cola…"
         value={q}
         onChange={(e) => {
           setQ(e.target.value);

@@ -164,11 +164,11 @@ def verdict(info: PatternInfo, s: dict) -> str:
     """Plain-English reading of a pattern's track record on this stock."""
     n, hit, base = s["count"], s["higher_after"], s["base_rate"]
     if n < 8 or hit is None:
-        return f"Only {n} complete examples here — too few to say whether it means anything for this stock."
+        return f"Only {n} complete examples here, too few to say whether it means anything for this stock."
     diff = hit - base
     rel = f"{hit:.0%} of the time, versus {base:.0%} on an ordinary day"
     if abs(diff) < 0.05:
-        return f"After a {info.name.lower()}, the price was higher {FORWARD_DAYS} days later {rel}. That's about the same — the pattern didn't help predict anything here."
+        return f"After a {info.name.lower()}, the price was higher {FORWARD_DAYS} days later {rel}. That's about the same: the pattern didn't help predict anything here."
     if info.bias == "neutral":
         lean = "upward" if diff > 0 else "downward"
     else:
@@ -178,4 +178,4 @@ def verdict(info: PatternInfo, s: dict) -> str:
             if better
             else "the opposite way to what traders expect"
         )
-    return f"After a {info.name.lower()}, the price was higher {FORWARD_DAYS} days later {rel} — a lean {lean}, from just {n} examples, so it could easily be luck."
+    return f"After a {info.name.lower()}, the price was higher {FORWARD_DAYS} days later {rel}. That's a lean {lean}, from just {n} examples, so it could easily be luck."

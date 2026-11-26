@@ -38,7 +38,7 @@ export const GLOSSARY = {
   },
   forecastRange: {
     term: "Forecast range",
-    def: "The band a model expects the price to land in. An 80% range should contain the real price about 8 times out of 10 — if the model is honest. Wider ranges are safer but less precise.",
+    def: "The band a model expects the price to land in. An 80% range should contain the real price about 8 times out of 10, if the model is honest. Wider ranges are safer but less precise.",
   },
   naive: {
     term: "Naive guess",

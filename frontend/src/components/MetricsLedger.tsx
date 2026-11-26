@@ -12,7 +12,7 @@ export function MetricsLedger({ m, compact = false }: { m: Metrics; compact?: bo
     beta === null
       ? "Not enough history."
       : beta < 0
-        ? `Over the past year it tended to move slightly against the market — when the S&P 500 rose, it often dipped. Unusual, and it can change.`
+        ? `Over the past year it tended to move slightly against the market: when the S&P 500 rose, it often dipped. Unusual, and it can change.`
         : beta < 0.8
           ? `Moved less than the market: a 10% market swing came with roughly a ${Math.abs(beta * 10).toFixed(0)}% swing here.`
           : beta <= 1.2
@@ -33,7 +33,7 @@ export function MetricsLedger({ m, compact = false }: { m: Metrics; compact?: bo
       term: "drawdown",
       value: pct(m.max_drawdown_1y, 0),
       cls: "down",
-      note: "The biggest fall from a high point to a later low in the past year — what holding it at the worst moment felt like.",
+      note: "The biggest fall from a high point to a later low in the past year. It shows what holding it at the worst moment felt like.",
     },
     { label: "Worst drop, 5 years", term: "drawdown", value: pct(m.max_drawdown_5y, 0), cls: "down", note: "The same, over five years." },
     {

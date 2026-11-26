@@ -92,7 +92,7 @@ function Guided({ profile }: { profile: ProfileKey }) {
           <strong>
             {rows.length} stocks for {profile === "aggressive" ? "an" : "a"} {profile} investor.
           </strong>{" "}
-          Every S&amp;P 500 stock, ordered by how well its past <Term k="volatility">swings</Term> match the ride you chose —
+          Every S&amp;P 500 stock, ordered by how well its past <Term k="volatility">swings</Term> match the ride you chose,
           then by how much <Term k="returnPerRisk">return it earned for each unit of risk</Term> over the last year. Risk compares each stock's swings, market sensitivity and drops with the rest of the
           S&amp;P 500. That's a description of the past, not a tip.
         </p>

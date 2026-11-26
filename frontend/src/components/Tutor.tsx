@@ -39,7 +39,7 @@ export function Tutor({ symbol, profile }: { symbol: string; profile: ProfileKey
       <header className="tutor-head">
         <h2 id="tutor-title">Ask the AI tutor about {symbol}</h2>
         <p className="tutor-note muted">
-          Written by Claude from the numbers on this page. It explains — it never tells you to buy or sell. It can be wrong;
+          Written by Claude from the numbers on this page. It explains, but it never tells you to buy or sell. It can be wrong;
           the charts and tables above are the source of truth.
         </p>
       </header>
@@ -62,7 +62,7 @@ export function Tutor({ symbol, profile }: { symbol: string; profile: ProfileKey
         </p>
       ) : !configured ? (
         <p className="tutor-off">
-          The AI tutor isn't switched on for this copy of InvestEdge — the server needs an Anthropic API key. Everything else on
+          The AI tutor isn't switched on for this copy of InvestEdge. The server needs an Anthropic API key. Everything else on
           the page works without it.
         </p>
       ) : (
@@ -90,7 +90,7 @@ function Briefing({ symbol, profile }: { symbol: string; profile: ProfileKey }) 
       {error && (
         <p className="muted">
           {error instanceof ApiError && error.status === 429
-            ? "Too many briefings this hour — try again later."
+            ? "Too many briefings this hour. Try again later."
             : error instanceof ApiError && error.status === 503
               ? error.message
               : "Couldn't write a briefing right now."}
