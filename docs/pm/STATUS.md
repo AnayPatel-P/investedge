@@ -8,7 +8,7 @@ the data every weeknight at 22:30 UTC and redeploys. CI is green.
 **Since launch:** added the S&P 500 comparison and the "Meet the models" guide, and compared the AI tutor
 against local models (Claude won clearly; see the README).
 
-**Next:** tutor demo video (needs Anthropic credits) and one number on the portfolio card. Phase F stats are in the README (D59).
+**Next:** one number on the portfolio card. Phase F stats are in the README (D59).
 
 **Housekeeping:** update the GitHub Actions versions (Node 20 deprecation warnings) and pick a license.
 
@@ -35,3 +35,4 @@ against local models (Claude won clearly; see the README).
   Qwen3-Coder 30B and Mistral 7B through Ollama, and decided against a live chat on the free demo.
 - **2026-12-05:** Vetted the project (19/25). Decided against new features; planned Phase E (ship) and Phase F (quant tests) (D58).
 - **2026-12-05:** Phase E shipped: readiness fixes, DM edge cases, README on the Dec 1 backtest (auditor: no lookahead). Phase F: BH, Kupiec/Christoffersen with exact small-sample baselines, weighted interval score. Prophet's 95% range is too narrow on 92% of stocks at day 30. The second auditor pass caught the DM variance collapsing on negative lag-1 autocorrelation (D60); after the fix DM passes are 0/1/0 and none survive BH, so the 2/11/0 pushed earlier was inflated. 97 backend tests.
+- **2026-12-05:** Dropped the tutor demo video (D61).

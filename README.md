@@ -181,7 +181,7 @@ I also read every answer myself, because the automatic grader gets things wrong 
 Giving a small model the facts up front keeps its numbers honest, which surprised me. But in an app meant to
 teach beginners, a mislabelled range or a stray allocation tip is a real failure, and running a model in the
 browser would also mean a 2.5 GB download for every visitor. So the full version uses Claude. The demo site
-doesn't run a paid, always-on proxy; a recorded walkthrough is planned, and for now the tutor runs locally
+doesn't run a paid, always-on proxy; the tutor runs locally
 with your own API key (see [AI tutor](#ai-tutor-optional)).
 
 You can repeat the comparison for free with any Ollama model:
