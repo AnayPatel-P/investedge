@@ -22,9 +22,13 @@ for f in sorted(root.glob("stocks/*/backtest.json")):
         continue
     for origin, models in bt["runs"].items():
         for model, steps in models.items():
-            frames.append(pd.DataFrame(steps).assign(symbol=bt["symbol"], model=model, origin=origin))
+            frames.append(
+                pd.DataFrame(steps).assign(symbol=bt["symbol"], model=model, origin=origin)
+            )
 rows = pd.concat(frames)
 n = rows["symbol"].nunique()
 for model in ("arima", "ets", "prophet"):
     p = dm_pvalues(rows, model).dropna()
-    print(f"{model:8} beats naive at p<0.05 on {(p < 0.05).sum()} of {len(p)} stocks tested ({n} in the backtest)")
+    print(
+        f"{model:8} beats naive at p<0.05 on {(p < 0.05).sum()} of {len(p)} stocks tested ({n} in the backtest)"
+    )
