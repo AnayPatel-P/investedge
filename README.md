@@ -58,13 +58,13 @@ from a chart.
 
 ## Results from the past year (499 stocks)
 
-As of the backtest run on November 24, 2026.
+As of the backtest run on December 1, 2026.
 
 | Model | Beat "price stays the same" on | Significant at p<0.05 | 95% range caught the real price |
 |---|---|---|---|
-| ARIMA | 8.8% of stocks | 7 stocks | 94% of the time |
-| ETS | 2.8% | 4 stocks | 94% |
-| Prophet | 3.2% (and was 49% *worse* on the median stock) | 0 stocks | 58% (overconfident) |
+| ARIMA | 7.8% of stocks | 2 stocks | 94% of the time |
+| ETS | 1.6% | 11 stocks | 94% |
+| Prophet | 2.8% (and was 48% *worse* on the median stock) | 0 stocks | 59% (overconfident) |
 | GARCH | n/a (it forecasts the size of swings, not direction) | n/a | 95% |
 
 Each stock gets 12 monthly replays with a 30-trading-day horizon. At every replay the model is fit only on
@@ -73,11 +73,18 @@ data up to that date, and a test checks that no future data leaks in.
 "Beat" means at least 1% lower average error than the naive guess, and on most stocks the margin is small.
 To check whether those wins are real, `backend/evals/significance.py` runs a one-sided Diebold-Mariano test
 per stock: each 30-day window becomes one error difference, with a correction for neighbouring windows
-overlapping (they're 21 trading days apart). At p<0.05, about 1 test in 20 passes by luck, so a single-digit
-count out of 499 isn't evidence of an edge.
+overlapping (they're 21 trading days apart).
 
-The stock list is today's S&P 500, so companies that left the index during the year are
-missing (survivorship bias). Prices are Yahoo's adjusted closes, back-adjusted for splits and dividends.
+If no model had any edge, about 25 of 499 stocks would still pass at p<0.05 by luck on average. Stocks move
+together, so that count swings a lot from year to year (anywhere from 0 to 100+ in simulation), and 2, 11
+or 0 is no evidence of an edge. ETS's 11 are tiny but steady wins: 10 of them beat the naive guess by
+less than 1%. Prophet's 0 is because it's worse, not unlucky. With only 12 replays per stock the test can
+only spot large edges, so "not significant" doesn't prove a model has no skill at all.
+
+The stock list is today's S&P 500, so companies that left the index during the year are missing
+(survivorship bias), which tilts the sample toward stocks that went up. Errors are in dollars, so each
+stock's most volatile months count most. Prices are Yahoo's adjusted closes, back-adjusted for splits
+and dividends.
 
 ## How it works
 
@@ -189,7 +196,7 @@ docs/pm/                        PRD, roadmap, decisions log, status, retro
 
 I treated it like a small product rather than a weekend script: a PRD, a phased roadmap, and a decisions log
 with the reasoning behind 50-plus choices, including the ones I reversed. They're all in
-[`docs/pm/`](docs/pm/). There are 85 backend tests (including one that checks the backtest can't see the
+[`docs/pm/`](docs/pm/). There are 89 backend tests (including one that checks the backtest can't see the
 future, tests for the tutor that use a fake client, and tests that make sure the eval grader catches invented
 numbers) and 34 frontend tests (including the drum's spring physics and the outlook counts).
 

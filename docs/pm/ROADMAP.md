@@ -101,7 +101,7 @@ Timeline: a few weeks, working solo. Phases 1–5 are essential for v1, Phase 6 
 
 ## Phase E: Ship the readiness fixes (2026-12)
 - [ ] backtest-auditor pass over `readiness-2026-11-26` (DM test, README claims, survivorship note)
-- [ ] README DM paragraph says chance alone predicts about 25 of 499 passes, so 7 / 4 / 0 are at or below chance
+- [ ] README says about 25 of 499 would pass by luck on average, the count swings widely because stocks move together, and the test has low power with 12 replays
 - [ ] Merge to main and push (Anay approves the push); nightly Pages run green afterwards
 - [ ] Tutor demo video per docs/DEMO.md, once the Anthropic account has credits
 

@@ -26,5 +26,5 @@ for f in sorted(root.glob("stocks/*/backtest.json")):
 rows = pd.concat(frames)
 n = rows["symbol"].nunique()
 for model in ("arima", "ets", "prophet"):
-    p = dm_pvalues(rows, model)
-    print(f"{model:8} beats naive at p<0.05 on {(p < 0.05).sum()} of {n} stocks")
+    p = dm_pvalues(rows, model).dropna()
+    print(f"{model:8} beats naive at p<0.05 on {(p < 0.05).sum()} of {len(p)} stocks tested ({n} in the backtest)")

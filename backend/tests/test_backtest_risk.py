@@ -229,3 +229,34 @@ def test_dm_pvalues_small_when_model_clearly_better() -> None:
 def test_dm_pvalues_large_when_worse_or_identical() -> None:
     assert backtest.dm_pvalues(_dm_frame([1.5, 1.8, 1.2, 1.6, 1.4, 1.7]), "arima")["X"] > 0.9
     assert backtest.dm_pvalues(_dm_frame([1.0] * 6), "arima")["X"] == 1.0
+
+
+def _dm_from_diffs(diffs: list[float]) -> pd.DataFrame:
+    # one step per origin, naive misses by 5, so the loss difference equals each value in `diffs`
+    rows = []
+    for o, dv in enumerate(diffs):
+        rows.append(("X", "naive", o, 1, 100.0, 105.0))
+        rows.append(("X", "arima", o, 1, 100.0, 105.0 + dv))
+    return pd.DataFrame(rows, columns=["symbol", "model", "origin", "step", "actual", "mean"])
+
+
+def test_dm_pvalue_matches_hand_computation() -> None:
+    # d = [-1, 0, -2, -1, -3]: gamma0 = 1.04, gamma1 = -0.232, var = gamma0 + 2*gamma1 = 0.576,
+    # HLN k = sqrt((5 - 3 + 2/5) / 5), t = k * mean / sqrt(var / 5) = -2.858, p = t_4.cdf(t)
+    p = backtest.dm_pvalues(_dm_from_diffs([-1, 0, -2, -1, -3]), "arima")["X"]
+    assert p == pytest.approx(0.023017, abs=1e-5)
+
+
+def test_dm_pvalue_nan_when_too_few_origins() -> None:
+    assert np.isnan(backtest.dm_pvalues(_dm_from_diffs([-1, -2]), "arima")["X"])
+
+
+def test_dm_pvalue_ignores_missing_origins() -> None:
+    frame = _dm_from_diffs([-1, 0, -2, -1, -3, 0.5])
+    frame.loc[(frame["model"] == "arima") & (frame["origin"] == 5), "mean"] = np.nan
+    p = backtest.dm_pvalues(frame, "arima")["X"]
+    assert p == pytest.approx(0.023017, abs=1e-5)
+
+
+def test_dm_pvalue_zero_when_better_every_time_by_the_same_amount() -> None:
+    assert backtest.dm_pvalues(_dm_from_diffs([-1, -1, -1, -1]), "arima")["X"] == 0.0
