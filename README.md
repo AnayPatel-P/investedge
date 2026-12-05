@@ -60,26 +60,47 @@ from a chart.
 
 As of the backtest run on December 1, 2026.
 
-| Model | Beat "price stays the same" on | Significant at p<0.05 | 95% range caught the real price |
-|---|---|---|---|
-| ARIMA | 7.8% of stocks | 2 stocks | 94% of the time |
-| ETS | 1.6% | 11 stocks | 94% |
-| Prophet | 2.8% (and was 48% *worse* on the median stock) | 0 stocks | 59% (overconfident) |
-| GARCH | n/a (it forecasts the size of swings, not direction) | n/a | 95% |
+| Model | Beat "price stays the same" on | Significant (p<0.05) | After false-discovery correction | 95% range caught the real price | Stocks where the 95% range is too narrow at day 30 (chance: 2%) | Interval score vs naive (median stock) |
+|---|---|---|---|---|---|---|
+| ARIMA | 7.8% of stocks | 0 stocks | 0 | 94% | 9% | same |
+| ETS | 1.6% | 1 | 0 | 94% | 6% | same |
+| Prophet | 2.8% (48% *worse* on the median stock) | 0 | 0 | 59% | 92% | 93% worse |
+| GARCH | n/a (forecasts the size of swings, not direction) | n/a | n/a | 95% | 5% | same |
 
 Each stock gets 12 monthly replays with a 30-trading-day horizon. At every replay the model is fit only on
-data up to that date, and a test checks that no future data leaks in.
+data up to that date, and a test checks that no future data leaks in. The statistical tests come from
+`backend/evals/significance.py`, which runs on the same exported data the site serves; the "beat" and
+"caught" columns are the scorecard the site shows.
 
-"Beat" means at least 1% lower average error than the naive guess, and on most stocks the margin is small.
-To check whether those wins are real, `backend/evals/significance.py` runs a one-sided Diebold-Mariano test
-per stock: each 30-day window becomes one error difference, with a correction for neighbouring windows
-overlapping (they're 21 trading days apart).
+**Are the wins real?** "Beat" means at least 1% lower average error than the naive guess. A one-sided
+Diebold-Mariano test per stock checks whether that's more than luck (each 30-day window becomes one error
+difference, with a correction for neighbouring windows overlapping). If no model had any edge, about 25 of
+499 stocks would pass at p<0.05 on average, and because stocks move together that count swings a lot. Here
+only one stock passes for any model, and none survives the Benjamini-Hochberg false-discovery correction
+(whose guarantee itself assumes the tests aren't too strongly dependent). With 12 replays per stock the
+test can only spot large edges, so "not significant" doesn't prove a model has no skill. But no model
+shows one.
 
-If no model had any edge, about 25 of 499 stocks would still pass at p<0.05 by luck on average. Stocks move
-together, so that count swings a lot from year to year (anywhere from 0 to 100+ in simulation), and 2, 11
-or 0 is no evidence of an edge. ETS's 11 are tiny but steady wins: 10 of them beat the naive guess by
-less than 1%. Prophet's 0 is because it's worse, not unlucky. With only 12 replays per stock the test can
-only spot large edges, so "not significant" doesn't prove a model has no skill at all.
+**Are the ranges honest?** A 95% range should miss about 1 replay in 20. The Kupiec test checks each
+stock's miss rate at day 1 and day 30, using one observation per replay, because the 30 days of one replay
+share a single forecast path and their misses aren't independent. With 12 replays, a perfectly calibrated
+95% range still gets rejected 2% of the time by chance (8.8% for the 80% range), so that's the bar.
+
+- **Prophet** is badly overconfident: its 95% range is too narrow on 92% of stocks at day 30, and even on
+  its best replay date it missed 29% of stocks.
+- **ARIMA, ETS and GARCH** are off in both directions. At day 1 their 80% ranges are too *wide* on about
+  21% of stocks, about 2.4 times the chance rate (they catch 86% instead of 80%). By day 30 their 95% ranges are
+  too *narrow* on 5 to 9% of stocks, 2.5 to 4.5 times chance. Treat those shares as rough: every stock
+  shares the same 12 dates, and ARIMA's day-30 miss rate ranged from 1% to 13% depending on the date, so a
+  couple of bad market months drive much of it.
+- The Christoffersen test (does one miss make the next more likely?) flags each model about as often as
+  chance would at its own miss rate, which I checked by enumerating all 4,096 possible 12-replay
+  sequences. There's no sign of misses bunching up.
+
+**Scoring the whole forecast.** The weighted interval score (a coarse approximation of CRPS from the
+median and the two ranges) rewards narrow ranges only when they're right. ARIMA, ETS and GARCH tie the
+naive guess on the median stock, because on most stocks they end up forecasting nearly the same thing.
+Prophet scores 93% worse.
 
 The stock list is today's S&P 500, so companies that left the index during the year are missing
 (survivorship bias), which tilts the sample toward stocks that went up. Errors are in dollars, so each
@@ -196,7 +217,7 @@ docs/pm/                        PRD, roadmap, decisions log, status, retro
 
 I treated it like a small product rather than a weekend script: a PRD, a phased roadmap, and a decisions log
 with the reasoning behind 50-plus choices, including the ones I reversed. They're all in
-[`docs/pm/`](docs/pm/). There are 89 backend tests (including one that checks the backtest can't see the
+[`docs/pm/`](docs/pm/). There are 97 backend tests (including one that checks the backtest can't see the
 future, tests for the tutor that use a fake client, and tests that make sure the eval grader catches invented
 numbers) and 34 frontend tests (including the drum's spring physics and the outlook counts).
 

@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from scipy import stats
 
 from investedge import backtest, risk
 from investedge.models.forecasters import naive
@@ -241,10 +242,22 @@ def _dm_from_diffs(diffs: list[float]) -> pd.DataFrame:
 
 
 def test_dm_pvalue_matches_hand_computation() -> None:
-    # d = [-1, 0, -2, -1, -3]: gamma0 = 1.04, gamma1 = -0.232, var = gamma0 + 2*gamma1 = 0.576,
-    # HLN k = sqrt((5 - 3 + 2/5) / 5), t = k * mean / sqrt(var / 5) = -2.858, p = t_4.cdf(t)
+    # d = [-1, 0, -2, -1, -3]: gamma0 = 1.04, gamma1 = -0.232. Overlap can only add positive
+    # autocorrelation, so a negative gamma1 is noise and the variance is floored at gamma0.
+    # HLN k = sqrt((5 - 3 + 2/5) / 5), t = k * mean / sqrt(1.04 / 5) = -2.127, p = t_4.cdf(t)
     p = backtest.dm_pvalues(_dm_from_diffs([-1, 0, -2, -1, -3]), "arima")["X"]
-    assert p == pytest.approx(0.023017, abs=1e-5)
+    assert p == pytest.approx(0.050287, abs=1e-5)
+
+
+def test_dm_variance_does_not_collapse_on_alternating_differences() -> None:
+    # lag-1 autocorrelation -0.40: gamma0 + 2*gamma1 would shrink the variance 5x and fake a
+    # small p-value; the floor keeps gamma0
+    diffs = [-1, -1.5, -1.2, -1.4, -1.3, -1.1, -1.0, -1.6, -1.3, -1.4, -1.1, -1.5]
+    p = backtest.dm_pvalues(_dm_from_diffs(diffs), "arima")["X"]
+    x = np.array(diffs, dtype=float)
+    c = x - x.mean()
+    t = np.sqrt((12 - 3 + 2 / 12) / 12) * x.mean() / np.sqrt(c @ c / 12 / 12)
+    assert p == pytest.approx(stats.t.cdf(t, df=11), rel=1e-9)
 
 
 def test_dm_pvalue_nan_when_too_few_origins() -> None:
@@ -255,7 +268,7 @@ def test_dm_pvalue_ignores_missing_origins() -> None:
     frame = _dm_from_diffs([-1, 0, -2, -1, -3, 0.5])
     frame.loc[(frame["model"] == "arima") & (frame["origin"] == 5), "mean"] = np.nan
     p = backtest.dm_pvalues(frame, "arima")["X"]
-    assert p == pytest.approx(0.023017, abs=1e-5)
+    assert p == pytest.approx(0.050287, abs=1e-5)
 
 
 def test_dm_pvalue_zero_when_better_every_time_by_the_same_amount() -> None:

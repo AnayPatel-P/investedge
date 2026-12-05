@@ -106,7 +106,8 @@ def dm_pvalues(backtest: pd.DataFrame, model: str) -> pd.Series:
     """One-sided Diebold-Mariano p-value per symbol that `model` has a lower absolute error
     than the naive baseline. Each origin's 30-day window is averaged into one loss
     difference; adjacent windows overlap, so the variance uses the DM rectangular kernel with
-    one lag plus the Harvey-Leybourne-Newbold small-sample correction (t with n-1 df).
+    one lag (never below the plain variance) plus the Harvey-Leybourne-Newbold small-sample
+    correction (t with n-1 df).
     Origins a model failed on are dropped; fewer than 3 usable origins gives NaN."""
     from scipy import stats
 
@@ -122,9 +123,9 @@ def dm_pvalues(backtest: pd.DataFrame, model: str) -> pd.Series:
         if n < 3:
             return float("nan")
         c = x - x.mean()
-        var = float(c @ c + 2 * (c[1:] @ c[:-1])) / n
-        if var <= 0:
-            var = float(c @ c) / n
+        # Overlap can only add positive autocorrelation; a negative lag-1 estimate is noise
+        # and would shrink the variance toward zero, so it never goes below gamma0.
+        var = float(c @ c + 2 * max(0.0, float(c[1:] @ c[:-1]))) / n
         if var <= 0:  # the same difference every time
             return 0.0 if x.mean() < 0 else 1.0
         k = np.sqrt((n - 3 + 2 / n) / n)  # HLN correction for h=2
