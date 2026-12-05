@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-11-17
+**Updated:** 2026-12-05
 
 **Where things stand:** v1 is live at https://anaypatel-p.github.io/investedge/. GitHub Actions refreshes
 the data every weeknight at 22:30 UTC and redeploys. CI is green.
@@ -8,8 +8,7 @@ the data every weeknight at 22:30 UTC and redeploys. CI is green.
 **Since launch:** added the S&P 500 comparison and the "Meet the models" guide, and compared the AI tutor
 against local models (Claude won clearly; see the README).
 
-**Next:** record the tutor demo video ([../DEMO.md](../DEMO.md)) and link it from the README and the site.
-After that, maybe the side-by-side stock comparison.
+**Next:** Phase E (ship the 7 readiness commits after an auditor pass), then Phase F (BH-corrected DM, Kupiec/Christoffersen on the bands). See ROADMAP and D58.
 
 **Housekeeping:** update the GitHub Actions versions (Node 20 deprecation warnings) and pick a license.
 
@@ -34,3 +33,4 @@ After that, maybe the side-by-side stock comparison.
   outlook strip, calibration tag, system type and a new palette; dropped the web fonts.
 - **2026-11-17:** S&P 500 comparison and "Meet the models" shipped. Ran the tutor eval against Qwen3 4B,
   Qwen3-Coder 30B and Mistral 7B through Ollama, and decided against a live chat on the free demo.
+- **2026-12-05:** Vetted the project (19/25). Decided against new features; planned Phase E (ship) and Phase F (quant tests) (D58).

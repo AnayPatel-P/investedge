@@ -99,4 +99,23 @@ Timeline: a few weeks, working solo. Phases 1–5 are essential for v1, Phase 6 
 - [x] Tutor eval against local models; no live chat on the demo (D54, D55)
 - [ ] Record the tutor demo video (docs/DEMO.md)
 
+## Phase E: Ship the readiness fixes (2026-12)
+- [ ] backtest-auditor pass over `readiness-2026-11-26` (DM test, README claims, survivorship note)
+- [ ] README DM paragraph says chance alone predicts about 25 of 499 passes, so 7 / 4 / 0 are at or below chance
+- [ ] Merge to main and push (Anay approves the push); nightly Pages run green afterwards
+- [ ] Tutor demo video per docs/DEMO.md, once the Anthropic account has credits
+
+**Done when:** main has all readiness commits, the live site and README match, CI and the nightly job pass.
+
+## Phase F: Quant upgrades (2026-12)
+- [ ] Benjamini-Hochberg across the per-stock DM tests, per model (`backend/evals/significance.py`)
+- [ ] Kupiec unconditional coverage + Christoffersen independence on the 80% and 95% bands, per model, adapted from Breach's `scoring.py`
+- [ ] Could: CRPS per model vs naive, to score the whole interval, not just the point
+- [ ] Tests for each statistic against known values
+- [ ] README results table gets the new columns with an "as of" date; portfolio card gets one number
+
+**Done when:** each statistic has a test, the README table shows it for all four models, and backtest-auditor finds no new issues.
+
+Out of scope: point-in-time S&P 500 universe, merging with Breach, new UI features (vet, 2026-12-05).
+
 More ideas: PRD §13 and RETRO.md §3.
